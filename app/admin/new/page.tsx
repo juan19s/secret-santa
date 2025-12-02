@@ -125,11 +125,11 @@ export default function CreateEventPage() {
                 <Input
                   id="maxParticipants"
                   type="number"
-                  min={2}
+                  min={0}
                   max={20}
                   value={maxParticipants}
                   onChange={(e) =>
-                    setMaxParticipants(Number.parseInt(e.target.value) || 2)
+                    setMaxParticipants(Number.parseInt(e.target.value) || 0)
                   }
                   required
                 />

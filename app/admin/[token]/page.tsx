@@ -38,11 +38,18 @@ export default async function AdminPage({ params }: PageProps) {
 
   const { data: assignments } = await supabase.from("assignments").select("*").eq("event_id", event.id)
 
+  const { data: gifts } = await supabase
+    .from("gifts")
+    .select("*")
+    .eq("event_id", event.id)
+    .order("created_at", { ascending: true })
+
   return (
     <AdminDashboard
       event={event}
       initialParticipants={participants || []}
       initialAssignments={assignments || []}
+      initialGifts={gifts || []}
       adminToken={token}
     />
   )

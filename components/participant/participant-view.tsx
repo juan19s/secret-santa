@@ -14,27 +14,39 @@ import { Badge } from "@/components/ui/badge";
 import { SnowEffect } from "@/components/snow-effect";
 import { GiftIcon, StarIcon } from "@/components/christmas-icons";
 import { createClient } from "@/lib/supabase/client";
-import type { Event, Participant } from "@/lib/types";
+import type { Event, Participant, Assignment } from "@/lib/types";
 import Link from "next/link";
-import { CheckCircle2, Gift, Calendar, Clock } from "lucide-react";
+import { CheckCircle2, Gift, Calendar, Clock, Users } from "lucide-react";
 import confetti from "canvas-confetti";
 
 interface ParticipantViewProps {
   participant: Participant;
   event: Event;
   token: string;
+  assignments: Assignment[];
+  totalParticipants: number;
 }
 
 export function ParticipantView({
   participant: initialParticipant,
   event,
   token,
+  assignments,
+  totalParticipants,
 }: ParticipantViewProps) {
   const [participant, setParticipant] = useState(initialParticipant);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
 
-  const maxGifts = event.max_participants || 6;
+  // The participant needs to buy gifts for all OTHER participants and themselves
+  const otherParticipantsCount = totalParticipants;
+
+  // Get the assigned gift type from assignments (all should have the same gift_type)
+  const assignedGiftType =
+    assignments.length > 0 ? assignments[0].gift_type : null;
+
+  // Use otherParticipantsCount as the max gifts needed
+  const maxGifts = otherParticipantsCount > 0 ? otherParticipantsCount : 1;
   const progressPercentage = (participant.ready_count / maxGifts) * 100;
   const isComplete = participant.ready_count >= maxGifts;
 
@@ -188,65 +200,66 @@ export function ParticipantView({
             Hola, {participant.name.split(" ")[0]}!
           </h1>
           <p className="text-muted-foreground mt-2">
-            Bienvenido a {event.name}
+            Estás participando en {event.name}
           </p>
         </div>
 
         {/* Event Status Check */}
-        {event.status === "draft" ? (
+        {event.status === "draft" || !assignedGiftType ? (
           <Card className="shadow-xl border-border mb-6">
             <CardContent className="pt-6 text-center">
               <div className="w-16 h-16 rounded-full bg-muted mx-auto flex items-center justify-center mb-4">
                 <Clock className="w-8 h-8 text-muted-foreground" />
               </div>
               <h2 className="text-xl font-semibold mb-2">
-                Evento en preparacion
+                {event.status === "draft"
+                  ? "Evento en preparacion"
+                  : "Esperando el sorteo"}
               </h2>
               <p className="text-muted-foreground">
-                El organizador aun esta configurando el evento. Te notificaremos
-                cuando este listo.
+                {event.status === "draft"
+                  ? "El organizador aun esta configurando el evento. Te notificaremos cuando este listo."
+                  : "El organizador aún no ha ejecutado el sorteo. Pronto sabrás qué tipo de regalo te toca llevar."}
               </p>
             </CardContent>
           </Card>
         ) : (
           <>
-            {/* Mission Card - Use dynamic max */}
+            {/* Mission Card - Use assigned gift type */}
             <Card className="shadow-xl border-2 border-primary/20 mb-6 overflow-hidden">
-              <div className="bg-linear-to-r from-primary/10 to-secondary/10 p-1" />
+              {/* <div className="bg-linear-to-r from-primary/10 to-secondary/10 p-1" /> */}
               <CardHeader className="text-center pb-2">
                 <div className="mx-auto w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-2">
                   <Gift className="w-10 h-10 text-primary" />
                 </div>
-                <CardTitle className="text-xl">Tu mision</CardTitle>
-                <CardDescription>
-                  Este es tu tipo de regalo asignado
-                </CardDescription>
+                <CardTitle className="text-xl">Tu regalo</CardTitle>
               </CardHeader>
               <CardContent className="text-center space-y-4">
                 <div className="py-4 px-6 rounded-xl bg-primary/5 border border-primary/20">
                   <p className="text-sm text-muted-foreground mb-1">
-                    Debes llevar
+                    Debes comprar los siguientes regalos:
                   </p>
-                  <p className="text-3xl  font-bold text-primary">
-                    {maxGifts} {participant.gift_type}
-                  </p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Todos diferentes entre si
+                  <p className="text-3xl font-bold text-primary capitalize">
+                    {assignedGiftType}
                   </p>
                 </div>
 
-                {participant.gift_description && (
-                  <div className="p-4 rounded-lg bg-muted/50">
-                    <p className="text-sm text-muted-foreground">
-                      <span className="font-medium">Inspiracion:</span>{" "}
-                      {participant.gift_description}
-                    </p>
+                <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/20">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <Users className="w-5 h-5 text-secondary" />
+                    <span className="font-medium text-secondary">
+                      {maxGifts} regalos
+                    </span>
                   </div>
-                )}
+                  <p className="text-sm text-muted-foreground">
+                    Debes comprar {maxGifts} "{assignedGiftType}" diferentes,
+                    uno para cada participante, incluyendo el tuyo.
+                  </p>
+                </div>
               </CardContent>
             </Card>
 
-            {/* Progress Card - Use dynamic max */}
+            {/* Progress Card */}
             <Card className="shadow-xl border-border mb-6">
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
@@ -254,7 +267,7 @@ export function ParticipantView({
                   <Badge
                     variant={isComplete ? "default" : "secondary"}
                     className={
-                      isComplete ? "bg-secondary text-secondary-foreground" : ""
+                      isComplete ? "bg-primary text-secondary-foreground" : ""
                     }
                   >
                     {participant.ready_count}/{maxGifts}
@@ -278,7 +291,7 @@ export function ParticipantView({
                   </p>
                 </div>
 
-                {/* Gift Checklist Visual - Use dynamic max */}
+                {/* Gift Checklist Visual */}
                 <div className="flex flex-wrap gap-2 justify-center">
                   {[...Array(maxGifts)].map((_, i) => (
                     <div
@@ -333,7 +346,7 @@ export function ParticipantView({
                   <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/20 text-center">
                     <p className="text-secondary font-medium flex items-center justify-center gap-2">
                       <StarIcon className="w-5 h-5" />
-                      Excelente! Estas listo para el intercambio
+                      ¡Excelente! Estás listo para el intercambio
                     </p>
                   </div>
                 )}
@@ -397,14 +410,25 @@ export function ParticipantView({
           </>
         )}
 
-        {/* Rules Reminder - Use dynamic max */}
+        {/* Rules Reminder */}
         <div className="mt-8 p-4 rounded-lg bg-muted/50 border border-border">
           <h3 className="font-medium mb-2 text-sm">Recuerda las reglas:</h3>
           <ul className="text-sm text-muted-foreground space-y-1">
-            <li>- Lleva {maxGifts} regalos del tipo asignado</li>
-            <li>- Todos deben ser diferentes entre si</li>
-            <li>- No reveles tu tipo de regalo a los demas</li>
-            <li>- Al final recibiras {maxGifts} regalos unicos!</li>
+            <li>
+              • Tu regalo asignado es:{" "}
+              <span className="font-medium text-primary capitalize">
+                {assignedGiftType || "Pendiente"}
+              </span>
+            </li>
+            <li>
+              • Compra {maxGifts} regalos de ese tipo (uno por participante y
+              para ti)
+            </li>
+            <li>• Todos deben ser diferentes entre sí</li>
+            <li>• No reveles tu tipo de regalo a los demás</li>
+            <li>
+              • Al final recibirás {maxGifts} regalos de diferentes tipos!
+            </li>
           </ul>
         </div>
       </main>

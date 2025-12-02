@@ -22,5 +22,26 @@ export default async function ParticipantPage({ params }: PageProps) {
     notFound()
   }
 
-  return <ParticipantView participant={participant} event={event} token={token} />
+  // Get assignments where this participant is the giver
+  const { data: assignments } = await supabase
+    .from("assignments")
+    .select("*")
+    .eq("event_id", participant.event_id)
+    .eq("giver_id", participant.id)
+
+  // Get total participants count for this event
+  const { count: participantsCount } = await supabase
+    .from("participants")
+    .select("*", { count: "exact", head: true })
+    .eq("event_id", participant.event_id)
+
+  return (
+    <ParticipantView
+      participant={participant}
+      event={event}
+      token={token}
+      assignments={assignments || []}
+      totalParticipants={participantsCount || 0}
+    />
+  )
 }
