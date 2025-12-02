@@ -160,6 +160,13 @@ export function SuperAdminDashboard({
     setTimeout(() => setCopied(null), 2000);
   };
 
+  const copyAdminLink = (adminToken: string) => {
+    const url = `${window.location.origin}/admin/${adminToken}`;
+    navigator.clipboard.writeText(url);
+    setCopied(`admin-${adminToken}`);
+    setTimeout(() => setCopied(null), 2000);
+  };
+
   return (
     <div className="min-h-screen bg-linear-to-b from-secondary/20 via-background to-background relative overflow-hidden">
       <SnowEffect />
@@ -284,6 +291,7 @@ export function SuperAdminDashboard({
                     <TableHead>Status</TableHead>
                     <TableHead>Estado</TableHead>
                     <TableHead>Creado</TableHead>
+                    <TableHead>Admin</TableHead>
                     <TableHead className="text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -315,6 +323,20 @@ export function SuperAdminDashboard({
                           {new Date(event.created_at).toLocaleDateString(
                             "es-ES"
                           )}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => copyAdminLink(event.admin_token)}
+                            title="Copiar enlace de admin"
+                          >
+                            {copied === `admin-${event.admin_token}` ? (
+                              <Check className="w-4 h-4 text-secondary" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </Button>
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">

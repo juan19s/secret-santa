@@ -100,7 +100,7 @@ export default function CreateEventPage() {
                 <Input
                   id="name"
                   type="text"
-                  placeholder="ej: Navidad 2024 - Familia Garcia"
+                  placeholder="ej: Intercambio de regalos de la oficina"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required

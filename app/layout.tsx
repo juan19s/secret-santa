@@ -15,8 +15,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: "Amigo Secreto 6x6",
-  description: "Un intercambio de regalos diferente. 6 personas, 6 regalos cada una, todos diferentes.",
+  title: "Amigo Secreto",
+  description: "Un intercambio de regalos diferente. X personas, X regalos cada una, todos diferentes.",
   keywords: ["amigo secreto", "intercambio de regalos", "navidad", "secret santa"],
     generator: 'v0.app'
 }

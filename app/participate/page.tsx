@@ -52,7 +52,7 @@ export default function ParticipatePage() {
           <Link href="/" className="flex items-center gap-2">
             <GiftIcon className="w-8 h-8 text-primary" />
             <span className="text-xl font-bold text-foreground">
-              Amigo Secreto 6x6
+              Amigo Secreto
             </span>
           </Link>
         </nav>
