@@ -5,7 +5,7 @@ import { GiftIcon } from "@/components/christmas-icons"
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-secondary/20 via-background to-background relative overflow-hidden flex items-center justify-center">
+    <div className="min-h-screen bg-linear-to-b from-secondary/20 via-background to-background relative overflow-hidden flex items-center justify-center">
       <SnowEffect />
 
       <div className="relative z-10 text-center px-4">
@@ -13,7 +13,7 @@ export default function NotFound() {
           <GiftIcon className="w-12 h-12 text-primary" />
         </div>
 
-        <h1 className="text-6xl font-display font-bold text-foreground mb-4">404</h1>
+        <h1 className="text-6xl font-bold text-foreground mb-4">404</h1>
         <h2 className="text-2xl font-semibold text-foreground mb-4">Pagina no encontrada</h2>
         <p className="text-muted-foreground mb-8 max-w-md mx-auto">
           El enlace que buscas no existe o ha expirado. Verifica que tengas el enlace correcto.
